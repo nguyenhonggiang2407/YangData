@@ -252,3 +252,29 @@ test('mobile retains dataset switching, query controls, saved reports and a boun
   await page.getByRole('button', { name: 'Mở báo cáo ↗', exact: true }).click();
   await expect(page.locator('#resultMeta')).toContainText('3 nhóm');
 });
+
+test('literal suffix filter survives saved report reopen and export', async (t) => {
+  const { page } = await workspace(t, { width: 390, height: 844 });
+  await importCSV(page, 'id,note\n001,a%_\n002,aXY\n003,%_start\n004,b%_\n', 'Suffix fixture');
+  await page.locator('#addFilterBtn').click();
+  await page.getByLabel('Cột điều kiện 1', { exact: true }).selectOption('c1');
+  await page.getByLabel('Toán tử điều kiện 1', { exact: true }).selectOption('ends');
+  await page.getByLabel('Giá trị điều kiện 1', { exact: true }).fill('%_');
+  await page.locator('#runBtn').click();
+  await expect(page.locator('#resultTable tbody tr')).toHaveCount(2);
+  await expect(page.locator('#resultTable tbody tr').first()).toContainText('001');
+  await expect(page.locator('#resultTable tbody tr').last()).toContainText('004');
+  await save(page, 'Literal suffix');
+  await page.locator('[data-view="reports"]').click();
+  await page.getByRole('button', { name: 'Mở báo cáo ↗', exact: true }).click();
+  await expect(page.getByLabel('Toán tử điều kiện 1', { exact: true })).toHaveValue('ends');
+  await expect(page.locator('#resultTable tbody tr')).toHaveCount(2);
+  const pending = page.waitForEvent('download');
+  await page.locator('#exportQueryBtn').click();
+  const csv = readFileSync(await (await pending).path(), 'utf8');
+  assert.match(csv, /"001","a%_"/);
+  assert.match(csv, /"004","b%_"/);
+  assert.ok(!csv.includes('002'));
+  assert.ok(!csv.includes('003'));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
