@@ -35,7 +35,7 @@ Cổng chỉ được công bố trên 127.0.0.1. Named volume giữ SQLite khi 
 
 - **Nhập & xem trước:** đọc CSV UTF-8, BOM, CRLF, dấu ngoặc kép và xuống dòng trong ô. Chuẩn hóa NFC, trim giá trị và bỏ dòng trống. Xem trước năm dòng, chọn TEXT/REAL trước khi lưu.
 - **Kiểu dữ liệu rõ ràng:** mã 001 và 1e3 giữ TEXT; số thập phân thường có thể suy luận REAL. Ô trống thành NULL. Cột không có giá trị giữ TEXT. Không tự suy luận ngày tháng.
-- **Truy vấn có giới hạn:** chọn cột, tối đa tám điều kiện AND; bằng/khác, so sánh số, chuỗi chứa/bắt đầu, IS NULL/IS NOT NULL. COUNT, SUM, AVG, MIN, MAX, nhóm và sắp xếp kết quả; phân trang tối đa 500 dòng.
+- **Truy vấn có giới hạn:** chọn cột, tối đa tám điều kiện AND; bằng/khác, so sánh số, chuỗi chứa/bắt đầu/kết thúc, IS NULL/IS NOT NULL. COUNT, SUM, AVG, MIN, MAX, nhóm và sắp xếp kết quả; phân trang tối đa 500 dòng; khóa phụ ổn định theo số dòng hoặc nhóm khi giá trị sắp xếp trùng nhau.
 - **SQL có thể kiểm tra:** hiển thị câu SELECT, mảng tham số ràng buộc và EXPLAIN QUERY PLAN thực tế từ SQLite. Dữ liệu lọc luôn được bind; tên bảng/cột chỉ lấy từ định danh do máy chủ cấp.
 - **Báo cáo:** lưu cấu hình của lần chạy thành công, mở và chạy lại, cập nhật có phiên bản hoặc lưu thành bản mới. Cấu hình thay đổi phải chạy lại trước khi lưu/xuất; báo cáo mở từ trang đầu.
 - **Vòng đời dữ liệu:** nhận diện bản nhập trùng theo SHA256 của dữ liệu/kiểu đã chuẩn hóa trong từng workspace. Đổi tên có kiểm tra phiên bản; xóa tập dữ liệu sẽ xóa cả bảng vật lý và báo cáo liên quan trong một transaction.
