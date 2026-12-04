@@ -223,6 +223,7 @@ function filterOps(column) {
       : [
           { key: 'contains', name: 'Chứa chuỗi' },
           { key: 'starts', name: 'Bắt đầu' },
+          { key: 'ends', name: 'Kết thúc' },
         ]),
     { key: 'isnull', name: 'Là NULL' },
     { key: 'notnull', name: 'Khác NULL' },

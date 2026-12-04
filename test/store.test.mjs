@@ -296,3 +296,40 @@ test('SQLite restart retains sessions, data, schema and report definitions', () 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('sorted pages use stable row order for ties and group keys for tied aggregates', (t) => {
+  const { store, owner } = setup(t);
+  const data = store.importDataset(owner, {
+    name: 'Ties',
+    csv: 'id,group,score\n001,B,5\n002,A,5\n003,B,5\n004,A,5\n005,C,\n',
+  }).dataset;
+  const definition = { datasetId: data.id, columns: ['c0', 'c2'], orderBy: 'c2', direction: 'desc', limit: 2 };
+  const rows = [0, 2, 4].flatMap((offset) => store.query(owner, { ...definition, offset }).rows);
+  assert.deepEqual(rows, [['001', 5], ['002', 5], ['003', 5], ['004', 5], ['005', null]]);
+  assert.match(store.query(owner, definition).sql, /ORDER BY out_1 DESC, row_no ASC/);
+  const grouped = store.query(owner, {
+    datasetId: data.id,
+    groupBy: 'c1',
+    aggregate: { fn: 'sum', column: 'c2' },
+    orderBy: 'value',
+    direction: 'desc',
+  });
+  assert.deepEqual(grouped.rows, [['A', 10], ['B', 10], ['C', null]]);
+  assert.match(grouped.sql, /ORDER BY out_1 DESC, out_0 ASC/);
+});
+
+test('suffix filter treats LIKE metacharacters literally and excludes NULL', (t) => {
+  const { store, owner } = setup(t);
+  const data = store.importDataset(owner, {
+    name: 'Suffixes',
+    csv: 'id,note\n001,a%_\n002,aXY\n003,%_start\n004,\n005,b%_\n',
+  }).dataset;
+  const result = store.query(owner, {
+    datasetId: data.id,
+    columns: ['c0'],
+    filters: [{ column: 'c1', op: 'ends', value: '%_' }],
+  });
+  assert.deepEqual(result.rows, [['001'], ['005']]);
+  assert.equal(result.total, 2);
+  assert.equal(result.params[0], '%\\%\\_');
+});

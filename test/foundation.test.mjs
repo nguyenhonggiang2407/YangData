@@ -140,3 +140,9 @@ test('numeric filters and aggregates enforce column types', () => {
   assert.match(compiled.sql, /SUM\("c1"\) AS out_1/);
   assert.match(compiled.sql, /GROUP BY "c0" ORDER BY out_1 DESC/);
 });
+
+test('suffix compiler binds escaped text and rejects numeric columns', () => {
+  const query = compile(dataset, { filters: [{ column: 'c0', op: 'ends', value: '%_' }] });
+  assert.deepEqual(query.params, ['%\\%\\_', 50, 0]);
+  assert.throws(() => compile(dataset, { filters: [{ column: 'c1', op: 'ends', value: '1' }] }));
+});
